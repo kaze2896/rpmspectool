@@ -21,9 +21,13 @@ rpmspectool = "rpmspectool.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["rpmspectool"]
 
+[tool.hatch.build.targets.wheel.shared-data]
+"rpmspectool.1" = "share/man/man1/rpmspectool.1"
+
 [tool.hatch.build.targets.sdist]
 include = [
     "COPYING",
+    "rpmspectool.1",
     "rpmspectool/**/*.py",
     "shell-completions/**/*",
     "tests/**/*.py",

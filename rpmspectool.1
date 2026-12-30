@@ -1,0 +1,126 @@
+.TH RPMSPECTOOL 1 "2026-12-30" "rpmspectool"
+.SH NAME
+rpmspectool \- list or download sources and patches from an RPM spec file
+.SH SYNOPSIS
+.B rpmspectool
+.RB [ \-D ]
+.B list
+.RI [ options ]
+.I specfile
+.br
+.B rpmspectool
+.RB [ \-D ]
+.B get
+.RI [ options ]
+.I specfile
+.br
+.B rpmspectool version
+.SH DESCRIPTION
+.B rpmspectool
+uses RPM to expand macros and evaluate conditionals in the spec file.
+Only process trusted spec files, even when listing files or using
+.BR \-\-dry\-run .
+.PP
+.B list
+prints each selected entry with its tag and number, sources first,
+then patches, in numerical order within each group.
+.PP
+.B get
+downloads selected HTTP, HTTPS and FTP URLs to the current directory
+unless another directory is specified.
+It skips entries that are local filenames.
+.PP
+.B version
+prints the program name and version.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show help for the program or the selected command and exit.
+.TP
+.BR \-D ", " \-\-debug
+Enable debug logging and keep the temporary directory.
+Specify this option before the command.
+.SS Options for list and get
+By default both commands select all sources and patches.
+Once a selection option is given, only requested entries are selected.
+For example, \fB\-S \-p 2\fR selects every source and only patch 2.
+.TP
+.BR \-S ", " \-\-sources
+Select all sources.
+Cannot be combined with
+.BR \-s .
+.TP
+.BR \-s " " \fIlist\fR ", " \-\-source " " \fIlist\fR
+Select source numbers given as a comma-separated list of numbers or
+inclusive ranges, for example \fB0,2\-4\fR.
+May be repeated.
+Numbers absent from the spec file are ignored.
+.TP
+.BR \-P ", " \-\-patches
+Select all patches.
+Cannot be combined with
+.BR \-p .
+.TP
+.BR \-p " " \fIlist\fR ", " \-\-patch " " \fIlist\fR
+Select patch numbers using the same syntax as
+.BR \-s .
+.TP
+.BR \-d " " \fIdefinition\fR ", " \-\-define " " \fIdefinition\fR
+Define an RPM macro before processing the spec file.
+Pass the name and value as one argument.
+May be repeated.
+.TP
+.BR \-v ", " \-\-verbose
+Show RPM diagnostics if spec file evaluation fails.
+.SS Additional options for get
+.TP
+.BR \-C " " \fIdirectory\fR ", " \-\-directory " " \fIdirectory\fR
+Download into an existing directory.
+Cannot be combined with
+.BR \-R .
+.TP
+.BR \-R ", " \-\-sourcedir
+Download into the RPM source directory (\fB%{_sourcedir}\fR).
+.TP
+.BR \-n ", " \-\-dry\-run ", " \-\-dryrun
+Print the URLs and destination paths without downloading files.
+.TP
+.BR \-f ", " \-\-force
+Replace existing destination files.
+By default an existing file causes an error.
+.TP
+.B \-\-insecure
+Disable TLS certificate and host name verification.
+This can allow a third party to substitute files.
+.SH EXAMPLES
+List all entries after macro expansion:
+.PP
+.nf
+    rpmspectool list example.spec
+.fi
+.PP
+List all patches with an additional macro definition:
+.PP
+.nf
+    rpmspectool list \-d 'dist .local' \-P example.spec
+.fi
+.PP
+Preview downloads for source 0 and patches 3 through 4:
+.PP
+.nf
+    rpmspectool get \-n \-s 0 \-p 3\-4 example.spec
+.fi
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+The input file could not be opened, a download failed, a destination
+already existed without \fB\-\-force\fR, or the command was interrupted.
+.TP
+.B 2
+Invalid arguments or an error evaluating the spec file with RPM.
+.SH SEE ALSO
+.BR rpm (8),
+.BR rpmbuild (8)
